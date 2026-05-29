@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artisan Brew | Premium Cafe Experience</title>
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --bg-color: #F8F9FA;
+            --surface-color: #FFFFFF;
+            --text-main: #1A1A1A;
+            --text-muted: #6C757D;
+            --primary: #4A3B32; 
+            --primary-hover: #3A2E27;
+            --accent: #D4A373; 
+            --danger: #DC3545;
+            --success: #198754;
+            --border: #DEE2E6;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 5px 15px rgba(0,0,0,0.08);
+            --shadow-lg: 0 15px 35px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Screen Size Enforcement */
+        #mobile-warning {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            background: var(--primary);
+            color: var(--surface-color);
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1024px) {
+            #app-container { display: none !important; }
+            #mobile-warning { display: flex; }
+        }
+
+        /* --- Navigation --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            box-shadow: var(--shadow-sm);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--accent); }
+
+        .nav-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* --- Buttons --- */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-ghost { background: transparent; color: var(--text-main); }
+        .btn-ghost:hover { background: var(--bg-color); }
+        .btn-primary { background: var(--primary); color: var(--surface-color); }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-accent { background: var(--accent); color: var(--surface-color); }
+        .btn-accent:hover { filter: brightness(0.95); transform: translateY(-2px); }
+
+        /* --- Section Defaults --- */
+        section { padding: 100px 60px; max-width: 1400px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; }
+        .section-header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+        /* --- Hero Slider --- */
+        .hero-container {
+            margin-top: 75px; /* Offset for fixed nav */
+            position: relative;
+            height: 70vh;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            background-size: cover;
+            background-position: center;
+        }
+        .slide::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1;
+        }
+        .slide.active { opacity: 1; z-index: 2; }
+        .slide-content { position: relative; z-index: 3; max-width: 800px; padding: 0 20px; transform: translateY(20px); transition: transform 1s; }
+        .slide.active .slide-content { transform: translateY(0); }
+        .slide h1 { font-size: 4.5rem; margin-bottom: 20px; font-weight: 800; letter-spacing: -1px; }
+        .slide p { font-size: 1.3rem; margin-bottom: 30px; color: #f0f0f0; }
+
+        .slider-nav {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            z-index: 4; display: flex; gap: 10px;
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: 0.3s; }
+        .dot.active { background: var(--accent); transform: scale(1.3); }
+
+        /* --- About Section --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .about-image {
+            width: 100%; height: 500px; object-fit: cover;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+        }
+        .about-text h3 { font-size: 2rem; color: var(--primary); margin-bottom: 20px; }
+        .about-text p { font-size: 1.1rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 20px; }
+
+        /* --- Menu Grid --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .card {
+            background: var(--surface-color); border-radius: var(--radius); padding: 20px;
+            border: 1px solid var(--border); transition: var(--transition);
+            display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+        .card-img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; }
+        .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+        .card-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; flex-grow: 1; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .price { font-weight: 800; font-size: 1.3rem; color: var(--primary); }
+
+        /* --- Reviews Section --- */
+        .reviews-section { background-color: #F1EFE7; max-width: 100%; }
+        .review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1400px; margin: 0 auto; }
+        .review-card {
+            background: var(--surface-color); padding: 30px; border-radius: var(--radius);
+            box-shadow: var(--shadow-md); position: relative;
+        }
+        .stars { color: #FFC107; font-size: 1.2rem; margin-bottom: 15px; }
+        .review-text { font-style: italic; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+        .reviewer { font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 15px; }
+        .reviewer img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+
+        /* --- Footer --- */
+        footer { background: var(--primary); color: var(--surface-color); padding: 80px 60px 30px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 50px; max-width: 1400px; margin: 0 auto; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 50px; }
+        .footer-col h4 { font-size: 1.2rem; margin-bottom: 20px; color: var(--accent); }
+        .footer-col p { color: #ccc; line-height: 1.6; margin-bottom: 10px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul a { color: #ccc; text-decoration: none; transition: 0.3s; }
+        .footer-col ul a:hover { color: var(--surface-color); padding-left: 5px; }
+        .newsletter input { width: 100%; padding: 12px; border-radius: 6px; border: none; margin-bottom: 10px; }
+        .footer-bottom { text-align: center; padding-top: 30px; color: #888; font-size: 0.9rem; }
+
+        /* --- Modals & Forms (Unchanged from previous logic, styling refined) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center; z-index: 2000; opacity: 0; transition: 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { background: var(--surface-color); padding: 40px; border-radius: var(--radius); width: 450px; box-shadow: var(--shadow-lg); position: relative; }
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 6px; outline: none; transition: 0.3s; }
+        .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2); }
+        .auth-toggle { text-align: center; margin-top: 20px; font-size: 0.9rem; }
+        .auth-toggle a { color: var(--accent); font-weight: 600; cursor: pointer; }
+
+        /* Cart specific */
+        .cart-modal { width: 500px; }
+        .cart-items { max-height: 400px; overflow-y: auto; margin-bottom: 20px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--border); }
+        .cart-total { font-size: 1.4rem; font-weight: 700; text-align: right; border-top: 2px solid var(--border); padding-top: 20px; }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 3000; }
+        .toast { background: var(--surface-color); padding: 15px 25px; border-radius: 8px; box-shadow: var(--shadow-lg); border-left: 4px solid var(--primary); animation: slideIn 0.3s forwards; display: flex; justify-content: space-between; align-items: center; min-width: 300px; font-weight: 500; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .fade-out { opacity: 0; transform: translateX(100%); transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <div id="mobile-warning">
+        System Notice:<br>For the optimal enterprise experience, please view on a laptop or desktop (min-width: 1024px).
+    </div>
+
+    <div id="app-container">
+        <nav>
+            <a href="#" class="logo">Artisan Brew</a>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#about">Our Story</a>
+                <a href="#menu">Menu</a>
+                <a href="#reviews">Reviews</a>
+            </div>
+            <div class="nav-controls">
+                <span id="user-greeting" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);"></span>
+                <button class="btn-ghost" onclick="toggleModal('cart-modal')" id="cart-btn">Cart (0)</button>
+                <div id="auth-buttons"></div>
+            </div>
+        </nav>
+
+        <div id="home" class="hero-container">
+            <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=1920&q=80');">
+                <div class="slide-content">
+                    <h1>Masterfully Roasted.</h1>
+                    <p>Elevate your day with our curated selection of single-origin coffees.</p>
+                    <button class="btn-accent" onclick="document.getElementById('menu').scrollIntoView()">Order Now</button>
+                </div>
+            </div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1555507036-ab1f40ce88cb?auto=format&fit=crop&w=1920&q=80');">
+                <div class="slide-content">
+                    <h1>Morning Pairings.</h1>
+                    <p>Artisanal, twice-baked pastries made fresh every sunrise.</p>
+                    <button class="btn-accent" onclick="document.getElementById('menu').scrollIntoView()">Explore Pastries</button>
+                </div>
+            </div>
+            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=1920&q=80');">
+                <div class="slide-content">
+                    <h1>The Perfect Pour.</h1>
+                    <p>Experience precision and passion in every single cup.</p>
+                    <button class="btn-accent" onclick="document.getElementById('about').scrollIntoView()">Our Process</button>
+                </div>
+            </div>
+            
+            <div class="slider-nav">
+                <div class="dot active" onclick="setSlide(0)"></div>
+                <div class="dot" onclick="setSlide(1)"></div>
+                <div class="dot" onclick="setSlide(2)"></div>
+            </div>
+        </div>
+
+        <section id="about">
+            <div class="section-header">
+                <h2>The Artisan Difference</h2>
+                <p>We believe that coffee is more than a beverage; it's a craft, a science, and a community.</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-text">
+                    <h3>Sourced with Integrity</h3>
+                    <p>Since 2018, Artisan Brew has been dedicated to finding the world's most extraordinary coffee beans. We partner directly with small-scale farmers in Ethiopia, Colombia, and Sumatra to ensure fair wages and sustainable agricultural practices.</p>
+                    <p>Our master roasters treat each batch with rigorous attention to detail, profiling the beans to extract their maximum natural sweetness and complex flavor notes. Whether you are enjoying a bright pour-over or a rich, velvety flat white, you are tasting the result of countless hours of dedication to the craft.</p>
+                    <button class="btn-primary" style="margin-top: 15px;">Read Our Full Story</button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=800&q=80" alt="Barista making coffee" class="about-image">
+            </div>
+        </section>
+
+        <section id="menu">
+            <div class="section-header">
+                <h2>Our Menu offerings</h2>
+                <p>Select from our hand-crafted beverages and freshly baked goods. Add them directly to your cart.</p>
+            </div>
+            <div class="grid" id="menu-grid">
+                </div>
+        </section>
+
+        <section id="reviews" class="reviews-section">
+            <div class="section-header">
+                <h2>What Our Customers Say</h2>
+                <p>Don't just take our word for it. Here is what the community thinks about Artisan Brew.</p>
+            </div>
+            <div class="review-grid">
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p class="review-text">"Absolutely the best flat white I've had outside of Melbourne. The texture of the milk is perfectly silky, and the espresso has a beautiful, rich crema. My daily go-to spot."</p>
+                    <div class="reviewer">
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80" alt="Sarah J.">
+                        <span>Sarah Jenkins</span>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p class="review-text">"The Kyoto Cold Brew is a revelation. It's incredibly smooth with no bitterness at all. Paired with their almond croissant, it makes for the perfect Sunday morning treat."</p>
+                    <div class="reviewer">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" alt="Michael T.">
+                        <span>Michael Torres</span>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="stars">★★★★☆</div>
+                    <p class="review-text">"Fantastic atmosphere and genuinely knowledgeable baristas. They helped me pick a pour-over bean based on my flavor preferences, and it was spot on. Highly recommended."</p>
+                    <div class="reviewer">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="Emily R.">
+                        <span>Emily Roberts</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h2 style="margin-bottom: 15px; font-weight: 800; letter-spacing: 1px;">ARTISAN BREW</h2>
+                    <p>Crafting exceptional coffee experiences through sustainable sourcing, expert roasting, and passionate brewing. Elevate your daily ritual with us.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">Our Story</a></li>
+                        <li><a href="#menu">Order Menu</a></li>
+                        <li><a href="#reviews">Testimonials</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Visit Us</h4>
+                    <p>123 Roaster Avenue<br>Coffee District, CD 90210</p>
+                    <p style="margin-top: 15px;"><strong>Mon-Fri:</strong> 6am - 7pm<br><strong>Sat-Sun:</strong> 7am - 5pm</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Stay Updated</h4>
+                    <p>Join our newsletter for fresh bean releases and exclusive cafe offers.</p>
+                    <div class="newsletter">
+                        <input type="email" placeholder="Enter your email address">
+                        <button class="btn-accent" style="width: 100%;" onclick="alert('Subscribed successfully!')">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 Artisan Brew Coffeehouse. All rights reserved. Designed for excellence.
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal">
+            <span class="close-btn" onclick="toggleModal('auth-modal')">&times;</span>
+            
+            <div id="login-view">
+                <h2 style="margin-bottom: 25px; color: var(--primary);">Secure Sign In</h2>
+                <form id="login-form" onsubmit="event.preventDefault(); processLogin();">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="login-user" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-pass" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Sign In</button>
+                </form>
+                <div class="auth-toggle">
+                    New to Artisan Brew? <a onclick="switchAuthView('register')">Create an account</a>
+                </div>
+            </div>
+
+            <div id="register-view" style="display: none;">
+                <h2 style="margin-bottom: 25px; color: var(--primary);">Create Account</h2>
+                <form id="register-form" onsubmit="event.preventDefault(); processRegistration();">
+                    <div style="display: flex; gap: 15px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>First Name</label>
+                            <input type="text" id="reg-fname" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Last Name</label>
+                            <input type="text" id="reg-lname" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="reg-user" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="reg-pass" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Register</button>
+                </form>
+                <div class="auth-toggle">
+                    Already registered? <a onclick="switchAuthView('login')">Sign in here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cart-modal">
+        <div class="modal cart-modal">
+            <span class="close-btn" onclick="toggleModal('cart-modal')">&times;</span>
+            <h2 style="margin-bottom: 20px; color: var(--primary);">Your Order</h2>
+            <div class="cart-items" id="cart-items-container"></div>
+            <div class="cart-total" id="cart-total">Total: $0.00</div>
+            <button class="btn-accent" style="width: 100%; margin-top: 25px; padding: 15px; font-size: 1.1rem;" onclick="processCheckout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // --- High-Reliability Image Data ---
+        const menuItems = [
+            { id: 1, name: "Ethiopian Yirgacheffe", price: 4.50, desc: "Light roast pour-over with floral notes.", img: "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=500&q=80" },
+            { id: 2, name: "Classic Espresso", price: 3.00, desc: "Double shot of signature dark roast.", img: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=500&q=80" },
+            { id: 3, name: "Oat Milk Flat White", price: 4.80, desc: "Silky micro-foam over double ristretto.", img: "https://images.unsplash.com/photo-1585494156145-1c60a4fe952b?auto=format&fit=crop&w=500&q=80" },
+            { id: 4, name: "Caramel Macchiato", price: 5.25, desc: "Vanilla syrup, milk, espresso, caramel.", img: "https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=500&q=80" },
+            { id: 5, name: "Kyoto Cold Brew", price: 4.50, desc: "Slow-drip cold brew steeped 18 hours.", img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80" },
+            { id: 6, name: "Ceremonial Matcha", price: 5.50, desc: "Whisked organic Japanese green tea.", img: "https://images.unsplash.com/photo-1515823662972-da6a2e4d3002?auto=format&fit=crop&w=500&q=80" },
+            { id: 7, name: "Almond Croissant", price: 4.00, desc: "Twice-baked with frangipane filling.", img: "https://images.unsplash.com/photo-1555507036-ab1f40ce88cb?auto=format&fit=crop&w=500&q=80" },
+            { id: 8, name: "Blueberry Muffin", price: 3.50, desc: "Baked fresh daily, loaded with berries.", img: "https://images.unsplash.com/photo-1558961363-a0c65b5ec1e6?auto=format&fit=crop&w=500&q=80" }
+        ];
+
+        // --- State Management ---
+        let userDB = JSON.parse(localStorage.getItem('artisan_users')) || {}; 
+        let activeUser = JSON.parse(localStorage.getItem('artisan_activeUser')) || null;
+        let cart = JSON.parse(localStorage.getItem('artisan_cart')) || [];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            updateUIState();
+            startSlider();
+        });
+
+        // --- Slider Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        let slideInterval;
+
+        function setSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+            resetSliderTimer();
+        }
+
+        function nextSlide() {
+            let newIndex = (currentSlide + 1) % slides.length;
+            setSlide(newIndex);
+        }
+
+        function startSlider() {
+            slideInterval = setInterval(nextSlide, 5000);
+        }
+
+        function resetSliderTimer() {
+            clearInterval(slideInterval);
+            startSlider();
+        }
+
+        // --- Core UI Functions ---
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = menuItems.map(item => `
+                <div class="card">
+                    <img src="${item.img}" alt="${item.name}" class="card-img" loading="lazy">
+                    <h3 class="card-title">${item.name}</h3>
+                    <p class="card-desc">${item.desc}</p>
+                    <div class="card-footer">
+                        <span class="price">$${item.price.toFixed(2)}</span>
+                        <button class="btn-ghost" onclick="addToCart(${item.id})" style="border: 1px solid var(--border);">Add to Order</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateUIState() {
+            const authDiv = document.getElementById('auth-buttons');
+            const greeting = document.getElementById('user-greeting');
+            const cartBtn = document.getElementById('cart-btn');
+
+            if (activeUser) {
+                greeting.innerText = `${activeUser.firstName} ${activeUser.lastName}`;
+                authDiv.innerHTML = `<button class="btn-ghost" onclick="processLogout()">Sign Out</button>`;
+            } else {
+                greeting.innerText = '';
+                authDiv.innerHTML = `<button class="btn-primary" onclick="toggleModal('auth-modal')">Sign In</button>`;
+            }
+
+            cartBtn.innerText = `Cart (${cart.length})`;
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem('artisan_users', JSON.stringify(userDB));
+            localStorage.setItem('artisan_cart', JSON.stringify(cart));
+            if(activeUser) localStorage.setItem('artisan_activeUser', JSON.stringify(activeUser));
+            else localStorage.removeItem('artisan_activeUser');
+        }
+
+        // --- Toast Notifications ---
+        function showToast(message, type = 'default') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- Modals & Auth ---
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('active');
+            if (id === 'cart-modal' && modal.classList.contains('active')) renderCart();
+        }
+
+        function switchAuthView(view) {
+            document.getElementById('login-view').style.display = view === 'login' ? 'block' : 'none';
+            document.getElementById('register-view').style.display = view === 'register' ? 'block' : 'none';
+        }
+
+        function processRegistration() {
+            const fname = document.getElementById('reg-fname').value.trim();
+            const lname = document.getElementById('reg-lname').value.trim();
+            const user = document.getElementById('reg-user').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+
+            if (userDB[user]) return showToast("Username already exists.", "error");
+
+            userDB[user] = { firstName: fname, lastName: lname, password: pass };
+            showToast("Account created! Please sign in.", "success");
+            document.getElementById('register-form').reset();
+            switchAuthView('login');
+            saveState();
+        }
+
+        function processLogin() {
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            const record = userDB[user];
+
+            if (record && record.password === pass) {
+                activeUser = { username: user, firstName: record.firstName, lastName: record.lastName };
+                document.getElementById('login-form').reset();
+                toggleModal('auth-modal');
+                updateUIState();
+                showToast(`Welcome back, ${record.firstName}!`, "success");
+            } else {
+                showToast("Invalid credentials.", "error");
+            }
+        }
+
+        function processLogout() {
+            activeUser = null; cart = []; updateUIState(); showToast("Signed out securely.", "default");
+        }
+
+        // --- Cart Operations ---
+        function addToCart(id) {
+            if (!activeUser) {
+                showToast("Please sign in to order.", "error");
+                toggleModal('auth-modal');
+                return;
+            }
+            const item = menuItems.find(i => i.id === id);
+            cart.push(item);
+            updateUIState();
+            showToast(`Added ${item.name} to cart.`, "success");
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateUIState();
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 40px 0;">Your cart is empty.</p>';
+                totalEl.innerText = 'Total: $0.00';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <div style="font-weight: 600;">${item.name}</div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">$${item.price.toFixed(2)}</div>
+                        </div>
+                        <button class="btn-ghost" style="color: var(--danger); font-size: 0.85rem;" onclick="removeFromCart(${index})">Remove</button>
+                    </div>
+                `;
+            }).join('');
+            totalEl.innerText = `Total: $${total.toFixed(2)}`;
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) return showToast("Cart is empty.", "error");
+            toggleModal('cart-modal');
+            showToast("Processing secure payment...", "default");
+            
+            setTimeout(() => {
+                cart = []; updateUIState();
+                showToast("Order confirmed! Preparing your coffee.", "success");
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
